@@ -1,7 +1,23 @@
 # 划词翻译浏览器插件
 
 划词弹出「译」按钮 → 调 brain `/task/exec` 同步执行翻译工作流 → 原文/译文各一个按钮调 `/audio/tts` 朗读。
+原文是单个英文单词时，面板顶部额外显示该单词的美式 IPA 音标。
 MV3 原生 JS，无构建无依赖。
+
+## 工作流契约（`5RFHzuBS` 划词翻译-翻译）
+
+输入：纯文本（划词内容，不是 JSON）。方向自动判断：含中文 → 美式英文，否则 → 简体中文。
+
+输出 JSON 字符串：
+
+```json
+{"ok":true,"src":"apple","word":"apple","phonetic":"/ˈæp.əl/","dir":"en2zh","dst":"苹果"}
+```
+
+- `word` / `phonetic` 只在原文是单个英文单词时非空（句子里的词不给音标）；
+- `dir` 为 `en2zh` / `zh2en`；
+- 失败：`{"ok":false,"error":"原因"}`。
+- 拓扑：`START → AGENT(JSON 模式) → CODE(校验/兜底) → END`。
 
 ## 加载
 
@@ -18,5 +34,5 @@ token 获取：已登录 brain/skin 站点的浏览器 F12 → Application → C
 | 文件 | 作用 |
 |---|---|
 | `background.js` | 统一调 brain API（service worker 不受页面 CORS 限制），token 用 `?token=` 参数鉴权；翻译走 `/task/exec` 同步执行工作流 |
-| `content.js` / `content.css` | 划词按钮 + 译文面板 + 朗读 |
+| `content.js` / `content.css` | 划词按钮 + 译文面板（含音标行）+ 朗读 |
 | `popup.html` / `popup.js` | 服务器地址、token、工作流 ID 配置 |

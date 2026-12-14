@@ -7,7 +7,10 @@ panel.id = "__tr_panel";
 panel.hidden = true;
 panel.innerHTML = `
   <div class="tr-head"><span class="tr-src"></span><span class="tr-close">×</span></div>
-  <div class="tr-body">点击「译」开始翻译</div>
+  <div class="tr-body">
+    <div class="tr-word" hidden><span class="tr-w"></span><span class="tr-ipa"></span></div>
+    <div class="tr-dst">点击「译」开始翻译</div>
+  </div>
   <div class="tr-foot">
     <button class="tr-do">译</button>
     <button class="tr-say-src">🔊 原文</button>
@@ -38,19 +41,31 @@ async function say(sel, text) {
 async function translate() {
   translation = "";
   $(".tr-say-tr").disabled = true;
-  $(".tr-body").textContent = "翻译中…";
+  $(".tr-word").hidden = true;
+  $(".tr-dst").textContent = "翻译中…";
   const r = await chrome.runtime.sendMessage({ type: "translate", text: selectedText });
-  if (r.error) return void ($(".tr-body").textContent = "⚠ " + r.error);
-  translation = r.output;
-  $(".tr-body").textContent = translation;
-  $(".tr-say-tr").disabled = false;
+  if (r.error) return void ($(".tr-dst").textContent = "⚠ " + r.error);
+  // 工作流输出 JSON：{ok,src,word,phonetic,dir,dst}
+  let d = null;
+  try { d = JSON.parse(r.output); } catch { /* 非 JSON 当纯文本 */ }
+  if (!d || typeof d !== "object") d = { ok: true, dst: r.output };
+  if (d.ok === false) return void ($(".tr-dst").textContent = "⚠ " + (d.error || "翻译失败"));
+  translation = String(d.dst || "").trim();
+  if (d.phonetic) {
+    $(".tr-w").textContent = d.word || selectedText;
+    $(".tr-ipa").textContent = d.phonetic;
+    $(".tr-word").hidden = false;
+  }
+  $(".tr-dst").textContent = translation;
+  $(".tr-say-tr").disabled = !translation;
 }
 
 btn.addEventListener("mousedown", (e) => {
   e.preventDefault(); // 别让页面抢掉选区
   e.stopPropagation();
   panel.querySelector(".tr-src").textContent = selectedText.length > 60 ? selectedText.slice(0, 60) + "…" : selectedText;
-  $(".tr-body").textContent = "点击「译」开始翻译";
+  $(".tr-word").hidden = true;
+  $(".tr-dst").textContent = "点击「译」开始翻译";
   btn.hidden = true;
   panel.hidden = false;
   translate();

@@ -26,6 +26,13 @@
 #__tr_panel .tr-body {
   padding: 12px; max-height: 40vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
+/* 单词场景：原文 + IPA 音标一行 */
+#__tr_panel .tr-word {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #eee;
+}
+#__tr_panel .tr-w { font-weight: 600; font-size: 16px; }
+#__tr_panel .tr-ipa { color: #1677ff; font: 14px/1.4 "Doulos SIL", "Charis SIL", serif; }
 #__tr_panel .tr-foot {
   display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid #eee;
 }

@@ -24,6 +24,7 @@ async function handle(msg) {
     case "translate": {
       const text = String(msg.text || "").trim();
       if (!workflowId) return { error: "请先在插件弹窗里填写翻译工作流 ID" };
+      if (!text) return { error: "没有可翻译的文本" }; // 空文本会让工作流的 Agent 节点直接失败
       // 方向自动判断（含中文译英，否则译中）在工作流 prompt 里，这里只传原文
       const res = await post("/task/exec", {
         name: "划词翻译",
