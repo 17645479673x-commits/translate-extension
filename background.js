@@ -3,8 +3,10 @@
 
 async function handle(msg) {
   const { server, token } = await chrome.storage.local.get(["server", "token"]);
-  if (!server) return { error: "请先在插件弹窗里配置服务器地址并登录" };
-  const url = (path) => server.replace(/\/+$/, "") + path + (token ? `?token=${encodeURIComponent(token)}` : "");
+  // login 自带 server（首次使用还没存过），其余消息才要求已配置
+  const base = msg.type === "login" ? msg.server : server;
+  if (msg.type !== "login" && !base) return { error: "请先在插件弹窗里配置服务器地址并登录" };
+  const url = (path) => base.replace(/\/+$/, "") + path + (token ? `?token=${encodeURIComponent(token)}` : "");
   const post = (path, body) => fetch(url(path), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
