@@ -3,7 +3,7 @@
   "name": "划词翻译",
   "version": "0.1",
   "description": "划词翻译 + 原文/译文朗读，接入 brain 平台（/ai/chat、/audio/tts）",
-  "permissions": ["storage"],
+  "permissions": ["storage", "webRequest"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js" },
   "content_scripts": [

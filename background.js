@@ -15,10 +15,22 @@ async function handle(msg) {
 
   switch (msg.type) {
     case "login": {
+      // Set-Cookie 是 fetch 的禁止响应头，response.headers 里读不到，用 webRequest 抓（只对登录 URL 挂监听，用完即拆）
+      const loginUrl = base.replace(/\/+$/, "") + "/auth/login";
+      let token = null;
+      const onHeaders = (d) => {
+        const m = (d.responseHeaders || []).find((h) => h.name.toLowerCase() === "set-cookie")?.value
+          .match(/(?:^|;\s*)token=([^;]+)/);
+        if (m) token = m[1];
+      };
+      try {
+        chrome.webRequest.onHeadersReceived.addListener(onHeaders, { urls: [loginUrl] }, ["responseHeaders"]);
+      } catch { /* 地址不合法时按登录失败处理 */ }
       const res = await post("/auth/login", { name: msg.name, passwd: msg.passwd });
+      for (let i = 0; i < 20 && !token; i++) await new Promise((r) => setTimeout(r, 100)); // 等 webRequest 回调
+      chrome.webRequest.onHeadersReceived.removeListener(onHeaders);
       if (!res.ok) return { error: "登录失败（账号或密码错误）" };
-      const token = (res.headers.get("set-cookie") || "").match(/token=([^;]+)/)?.[1];
-      if (!token) return { error: "登录响应里没有 token" };
+      if (!token) return { error: "登录成功但没抓到 token" };
       await chrome.storage.local.set({ server: msg.server, token });
       return { ok: true };
     }
