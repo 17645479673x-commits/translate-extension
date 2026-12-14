@@ -1,15 +1,17 @@
 <!doctype html>
 <meta charset="utf-8">
 <style>
-  body { width: 260px; font: 13px/1.6 sans-serif; margin: 12px; }
+  body { width: 280px; font: 13px/1.6 sans-serif; margin: 12px; }
   input { width: 100%; box-sizing: border-box; margin: 4px 0; padding: 5px 8px; }
   button { width: 100%; margin-top: 8px; padding: 6px; background: #1677ff; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
   #status { margin-top: 8px; color: #888; }
+  .tip { color: #888; font-size: 12px; }
 </style>
 brain 服务器
 <input id="server" placeholder="http://192.168.31.73:10100">
-账号 <input id="name">
-密码 <input id="passwd" type="password">
-<button id="login">登录</button>
+token
+<input id="token" placeholder="从 brain 站点的 cookie 或 Redis 里拿">
+<button id="save">保存</button>
 <div id="status"></div>
+<p class="tip">token 获取：已登录 brain/skin 站点的浏览器里，F12 → Application → Cookies → 复制 token 的值。</p>
 <script src="popup.js"></script>
