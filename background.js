@@ -12,7 +12,7 @@ async function ensureOffscreen() {
 }
 
 async function handle(msg) {
-  const { server, token } = await chrome.storage.local.get(["server", "token"]);
+  const { server, token, workflowId } = await chrome.storage.local.get(["server", "token", "workflowId"]);
   if (!server || !token) return { error: "请先在插件弹窗里配置服务器地址和 token" };
   const post = (path, body) => fetch(server.replace(/\/+$/, "") + path + "?token=" + encodeURIComponent(token), {
     method: "POST",
@@ -23,15 +23,18 @@ async function handle(msg) {
   switch (msg.type) {
     case "translate": {
       const text = String(msg.text || "").trim();
-      // ponytail: 单向自动判断——含中文译成中文，否则译成英文；要手动切换语言再加个按钮
-      const toEn = !/[\u4e00-\u9fff]/.test(text);
-      const res = await post("/ai/chat", {
-        input: `把下面的内容${toEn ? "翻译成英文" : "翻译成中文"}，只输出译文，不要任何解释：\n${text}`,
+      if (!workflowId) return { error: "请先在插件弹窗里填写翻译工作流 ID" };
+      // 方向自动判断（含中文译英，否则译中）在工作流 prompt 里，这里只传原文
+      const res = await post("/task/exec", {
+        name: "划词翻译",
+        type: "WORKFLOW",
+        input: JSON.stringify({ id: workflowId, input: text }),
       });
       if (res.status === 401) return { error: "token 无效或已过期，请在插件弹窗里更新" };
       if (!res.ok) return { error: "翻译接口错误 " + res.status };
-      const data = await res.json();
-      return { output: (data.output || "").trim() };
+      const task = await res.json();
+      if (task.status !== "COMPLETED") return { error: task.error || "翻译失败（" + (task.status || "未知状态") + "）" };
+      return { output: (task.output || "").trim() };
     }
     case "tts": {
       const res = await post("/audio/tts", { text: msg.text });
