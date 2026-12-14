@@ -8,7 +8,10 @@ panel.hidden = true;
 panel.innerHTML = `
   <div class="tr-head"><span class="tr-src"></span><span class="tr-close">×</span></div>
   <div class="tr-body">
-    <div class="tr-word" hidden><span class="tr-w"></span><span class="tr-ipa"></span></div>
+    <div class="tr-word" hidden>
+      <div class="tr-hd"><span class="tr-w"></span><span class="tr-ipa"></span></div>
+      <div class="tr-snd"></div>
+    </div>
     <div class="tr-dst">点击「译」开始翻译</div>
   </div>
   <div class="tr-foot">
@@ -54,6 +57,7 @@ async function translate() {
   if (d.phonetic) {
     $(".tr-w").textContent = d.word || selectedText;
     $(".tr-ipa").textContent = d.phonetic;
+    $(".tr-snd").textContent = String(d.sounds || "").trim(); // 逐音拆解，看不懂 IPA 时照着念
     $(".tr-word").hidden = false;
   }
   $(".tr-dst").textContent = translation;

@@ -1,7 +1,7 @@
 # 划词翻译浏览器插件
 
 划词弹出「译」按钮 → 调 brain `/task/exec` 同步执行翻译工作流 → 原文/译文各一个按钮调 `/audio/tts` 朗读。
-原文是单个英文单词时，面板顶部额外显示该单词的美式 IPA 音标。
+原文是单个英文单词时，面板顶部额外显示该单词的美式 IPA 音标，并把音标逐音素拆成中文提示，方便照着念。
 MV3 原生 JS，无构建无依赖。
 
 ## 工作流契约（`5RFHzuBS` 划词翻译-翻译）
@@ -11,10 +11,11 @@ MV3 原生 JS，无构建无依赖。
 输出 JSON 字符串：
 
 ```json
-{"ok":true,"src":"apple","word":"apple","phonetic":"/ˈæp.əl/","dir":"en2zh","dst":"苹果"}
+{"ok":true,"src":"apple","word":"apple","phonetic":"/ˈæp.əl/","sounds":"æ — 张大嘴，像 cat 里的 a\np — 送气，轻爆破","dir":"en2zh","dst":"苹果"}
 ```
 
-- `word` / `phonetic` 只在原文是单个英文单词时非空（句子里的词不给音标）；
+- `word` / `phonetic` / `sounds` 只在原文是单个英文单词时非空（句子里的词不给音标）；
+  `sounds` 是逐音素的中文念法提示，换行分隔；
 - `dir` 为 `en2zh` / `zh2en`；
 - 失败：`{"ok":false,"error":"原因"}`。
 - 拓扑：`START → AGENT(JSON 模式) → CODE(校验/兜底) → END`。

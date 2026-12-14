@@ -26,13 +26,17 @@
 #__tr_panel .tr-body {
   padding: 12px; max-height: 40vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
-/* 单词场景：原文 + IPA 音标一行 */
+/* 单词场景：原文 + IPA 音标 + 逐音拆解 */
 #__tr_panel .tr-word {
-  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
   padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #eee;
 }
+#__tr_panel .tr-hd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 #__tr_panel .tr-w { font-weight: 600; font-size: 16px; }
 #__tr_panel .tr-ipa { color: #1677ff; font: 14px/1.4 "Doulos SIL", "Charis SIL", serif; }
+#__tr_panel .tr-snd {
+  margin-top: 4px; color: #666; font-size: 12px; line-height: 1.7; white-space: pre-wrap;
+}
+#__tr_panel .tr-snd:empty { display: none; }
 #__tr_panel .tr-foot {
   display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid #eee;
 }
