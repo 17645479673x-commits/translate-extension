@@ -64,6 +64,7 @@ function hide() {
   audio?.pause();
 }
 
+// 捕获阶段监听：有些页面（编辑器等）在冒泡阶段 stopPropagation，冒泡监听会收不到 mouseup
 document.addEventListener("mouseup", (e) => {
   if (btn.contains(e.target) || panel.contains(e.target)) return;
   const text = window.getSelection()?.toString().trim() || "";
@@ -73,8 +74,8 @@ document.addEventListener("mouseup", (e) => {
   btn.style.left = Math.min(rect.left, innerWidth - 40) + "px";
   btn.style.top = rect.bottom + 4 + "px";
   btn.hidden = false;
-});
+}, true);
 document.addEventListener("mousedown", (e) => {
   if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) hide();
-});
+}, true);
 document.addEventListener("keydown", (e) => e.key === "Escape" && hide());
