@@ -18,12 +18,21 @@ document.documentElement.append(btn, panel);
 const $ = (sel) => panel.querySelector(sel);
 let selectedText = "";
 let translation = "";
-let audio = null;
 
-function speak(mp3) {
-  audio?.pause();
-  audio = new Audio("data:audio/mpeg;base64," + mp3);
-  audio.play();
+async function say(sel, text) {
+  const btn = $(sel);
+  if (btn.disabled) return;
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "🔊 …"; // loading 态
+  const r = await chrome.runtime.sendMessage({ type: "tts", text });
+  btn.disabled = false;
+  if (r?.error) {
+    btn.textContent = "⚠ 失败";
+    setTimeout(() => (btn.textContent = old), 2000);
+  } else {
+    btn.textContent = old;
+  }
 }
 
 async function translate() {
@@ -49,19 +58,12 @@ btn.addEventListener("mousedown", (e) => {
 
 $(".tr-close").addEventListener("click", hide);
 panel.querySelector(".tr-do").addEventListener("click", translate);
-panel.querySelector(".tr-say-src").addEventListener("click", async () => {
-  const r = await chrome.runtime.sendMessage({ type: "tts", text: selectedText });
-  if (r.mp3) speak(r.mp3);
-});
-panel.querySelector(".tr-say-tr").addEventListener("click", async () => {
-  const r = await chrome.runtime.sendMessage({ type: "tts", text: translation });
-  if (r.mp3) speak(r.mp3);
-});
+panel.querySelector(".tr-say-src").addEventListener("click", () => say(".tr-say-src", selectedText));
+panel.querySelector(".tr-say-tr").addEventListener("click", () => say(".tr-say-tr", translation));
 
 function hide() {
   panel.hidden = true;
   btn.hidden = true;
-  audio?.pause();
 }
 
 // 捕获阶段监听：有些页面（编辑器等）在冒泡阶段 stopPropagation，冒泡监听会收不到 mouseup

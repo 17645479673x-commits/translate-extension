@@ -1,5 +1,15 @@
 // brain 平台 API 代理。内容脚本的 fetch 受页面 CORS 限制，service worker 不受，所以统一走这里。
 // 鉴权：用户在弹窗里粘贴 token，brain 的 UserContextInterceptor 支持 ?token= 参数。
+// 朗读：页面 CSP 会拦内容脚本里的 data: 音频，所以 mp3 转给 offscreen 文档播放。
+
+async function ensureOffscreen() {
+  if (await chrome.offscreen.hasDocument()) return;
+  await chrome.offscreen.createDocument({
+    url: "offscreen.html",
+    reasons: ["AUDIO_PLAYBACK"],
+    justification: "播放 brain TTS 返回的语音（页面 CSP 拦截了注入音频）",
+  });
+}
 
 async function handle(msg) {
   const { server, token } = await chrome.storage.local.get(["server", "token"]);
@@ -30,7 +40,10 @@ async function handle(msg) {
       const bytes = new Uint8Array(await res.arrayBuffer());
       let bin = "";
       for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      return { mp3: btoa(bin) }; // 内容脚本直接用 data:audio/mpeg;base64 播放，免建 blob
+      await ensureOffscreen();
+      const r = await chrome.runtime.sendMessage({ type: "play", mp3: btoa(bin) });
+      if (r?.error) return { error: r.error };
+      return { ok: true };
     }
   }
   return { error: "未知消息 " + msg.type };
