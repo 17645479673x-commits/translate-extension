@@ -1,0 +1,37 @@
+/* ponytail: 普通注入 DOM，页面样式可能渗入；出问题再换 Shadow DOM */
+#__tr_btn {
+  position: fixed; z-index: 2147483646;
+  width: 28px; height: 28px; line-height: 28px; text-align: center;
+  border-radius: 50%; background: #1677ff; color: #fff;
+  font: bold 14px/28px sans-serif; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+#__tr_panel {
+  position: fixed; z-index: 2147483647;
+  left: 50%; top: 15%; transform: translateX(-50%);
+  width: 360px; max-width: 90vw;
+  background: #fff; color: #222; border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
+  font: 14px/1.6 sans-serif;
+}
+#__tr_panel .tr-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-bottom: 1px solid #eee;
+  color: #888; font-size: 12px;
+}
+#__tr_panel .tr-src {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px;
+}
+#__tr_panel .tr-close { cursor: pointer; font-size: 16px; color: #999; }
+#__tr_panel .tr-body {
+  padding: 12px; max-height: 40vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
+}
+#__tr_panel .tr-foot {
+  display: flex; gap: 8px; padding: 8px 12px; border-top: 1px solid #eee;
+}
+#__tr_panel .tr-foot button {
+  flex: 1; padding: 6px 0; border: 1px solid #ddd; border-radius: 6px;
+  background: #fafafa; cursor: pointer; font-size: 13px;
+}
+#__tr_panel .tr-foot button:disabled { opacity: .5; cursor: default; }
+#__tr_panel .tr-foot .tr-do { background: #1677ff; color: #fff; border-color: #1677ff; }
