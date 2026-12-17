@@ -18,7 +18,8 @@ MV3 原生 JS，无构建无依赖。
   `sounds` 是逐音素的中文念法提示，换行分隔；
 - `dir` 为 `en2zh` / `zh2en`；
 - 失败：`{"ok":false,"error":"原因"}`。
-- 拓扑：`START → AGENT(JSON 模式) → CODE(校验/兜底) → END`。
+- 拓扑：`START → AGENT(JSON 模式) → CODE(校验/兜底) → END`；
+  CODE 节点会把音标里非标准的组合变音符（如 t+U+032C）清洗成标准 IPA（闪音 → `ɾ`），避免前端显示方块。
 
 ## 加载
 

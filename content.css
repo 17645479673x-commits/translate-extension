@@ -32,7 +32,8 @@
 }
 #__tr_panel .tr-hd { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 #__tr_panel .tr-w { font-weight: 600; font-size: 16px; }
-#__tr_panel .tr-ipa { color: #1677ff; font: 14px/1.4 "Doulos SIL", "Charis SIL", serif; }
+/* IPA 覆盖好的字体优先，逐级回退到系统自带；ponytail: 不内嵌字体文件，标准 IPA 系统字体都能渲染 */
+#__tr_panel .tr-ipa { color: #1677ff; font: 14px/1.4 "Charis SIL", "Doulos SIL", "DejaVu Serif", "Segoe UI", "Noto Sans", serif; }
 #__tr_panel .tr-snd {
   margin-top: 4px; color: #666; font-size: 12px; line-height: 1.7; white-space: pre-wrap;
 }
